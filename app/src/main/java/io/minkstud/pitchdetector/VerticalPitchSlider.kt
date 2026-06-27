@@ -16,9 +16,24 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun VerticalPitchSlider(
-    currentPitch: Float,
     modifier: Modifier = Modifier
 ) {
+
+    var currentPitch by remember { mutableStateOf(0.0f) }
+    var currentRms by remember { mutableStateOf(0.0f) }
+
+    // 방법2 규격을 적용한 오디오 애널라이저 인스턴스 킵
+    val analyzer = remember {
+        AudioPitchAnalyzer(
+            onPitchDetected = { pitch -> currentPitch = pitch },
+            onRmsUpdated = { rms -> currentRms = rms }
+        )
+    }
+
+    // 생명주기에 맞춰 코루틴 수거 및 마이크 구동 스위치 조작
+    LaunchedEffect(Unit) {
+        analyzer.startListening()
+    }
     // 주파수를 파싱하여 타겟 음계 획득
     val targetNote = remember(currentPitch) { PitchMath.getTargetNote(currentPitch) }
 
